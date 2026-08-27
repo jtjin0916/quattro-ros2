@@ -1,0 +1,52 @@
+/**:
+  ros__parameters:
+    # Safety: node launches disabled. Enable only after feedback/Jacobian checks.
+    mpc_enabled: false
+    control_rate_hz: 100.0
+
+    # Centroidal MPC
+    horizon: 12
+    mpc_dt: 0.02
+    mpc_solve_every: 2       # 100 Hz torque loop, ~50 Hz QP by default
+    friction_mu: 0.60
+    fz_max: 120.0
+
+    # Trot
+    step_freq: 1.40
+    duty_factor: 0.65
+    swing_clearance_m: 0.035
+
+    # QuattroCmd historically uses normalized inputs. These convert them to SI.
+    vx_scale_mps: 0.08
+    vy_scale_mps: 0.06
+    yaw_rate_scale_rad_s: 0.50
+
+    # First physical test limits. Raise only after supported stand validation.
+    torque_limit_nm: 1.5
+    torque_slew_rate_nm_s: 60.0
+    force_to_joint_sign: -1.0
+    gravity_compensation: true
+    gravity_update_every: 5
+
+    # BNO085 trim copied from the current commander defaults.
+    imu_roll_offset_deg: -1.0
+    imu_pitch_offset_deg: 5.8
+    joint_stale_sec: 0.10
+    imu_stale_sec: 0.10
+
+    # PyMPC host controller already closes the torque feedback loops.
+    # Keep GIM MIT-side kp/kd zero for normal MPC operation.
+    mpc_actuator_kp: 0.0
+    mpc_actuator_kd: 0.0
+
+    # Used while MPC is disabled / for explicit pose commands.
+    disabled_hold_kp: 5.0
+    disabled_hold_kd: 0.5
+    pose_kp: 20.0
+    pose_kd: 0.8
+
+    # Same nominal stand used by the validated MuJoCo PyMPC baseline.
+    nominal_q_rad: [0.0, 0.89867054, -1.53223802,
+                    0.0, 0.89867054, -1.53223802,
+                    0.0, 0.89867054, -1.53223802,
+                    0.0, 0.89867054, -1.53223802]

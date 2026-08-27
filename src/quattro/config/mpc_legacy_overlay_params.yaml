@@ -1,0 +1,23 @@
+/**:
+  ros__parameters:
+    mpc_enabled: false
+    control_rate_hz: 100.0
+    mpc_dt: 0.02
+    horizon: 12
+    mpc_solve_every: 2
+    friction_mu: 0.60
+    fz_max: 120.0
+    torque_limit_nm: 1.0
+    torque_slew_rate_nm_s: 40.0
+    force_to_joint_sign: -1.0
+    stance_joint_damping: 0.08
+    # Existing MIT publisher still has strong joint PD, so start without extra
+    # articulated gravity bias in the overlay to avoid double compensation.
+    gravity_compensation: false
+    vx_scale_mps: 0.08
+    vy_scale_mps: 0.06
+    yaw_rate_scale_rad_s: 0.50
+    imu_roll_offset_deg: -1.0
+    imu_pitch_offset_deg: 5.8
+    feedback_stale_sec: 0.10
+    imu_stale_sec: 0.10

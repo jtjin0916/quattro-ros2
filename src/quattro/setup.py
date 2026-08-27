@@ -31,6 +31,10 @@ setup(
             'keyboard_teleop = quattro.keyboard_teleop:main',
             'keyboard_teleop_gim = quattro.keyboard_teleop_gim:main',
             'motor_calibrator_ros2 = quattro.motor_calibrator_ros2:main',
+            'quattro_pympc_commander = quattro.quattro_pympc_commander:main',
+            'quattro_socketcan_bridge = quattro.quattro_socketcan_bridge:main',
+            'quattro_mpc_check = quattro.quattro_mpc_check:main',
+            'quattro_mpc_legacy_overlay = quattro.quattro_mpc_legacy_overlay:main',
         ],
     },
 )

@@ -1,0 +1,5 @@
+numpy==1.26.4
+scipy==1.13.1
+osqp==0.6.7.post3
+python-can==4.4.2
+PyYAML==6.0.2

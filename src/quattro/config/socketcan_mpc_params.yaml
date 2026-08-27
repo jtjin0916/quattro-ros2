@@ -1,0 +1,13 @@
+/**:
+  ros__parameters:
+    can_interface_0: can0
+    can_interface_1: can1
+    bitrate: 500000
+    tx_rate_hz: 100.0
+    current_limit_a: 10.0
+    velocity_limit_rad_s: 50.0
+    command_timeout_sec: 0.30
+    feedback_stale_sec: 0.10
+    watchdog_kp: 5.0
+    watchdog_kd: 0.5
+    sync_on_start: true
