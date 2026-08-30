@@ -33,6 +33,7 @@ class PyMPCRealController:
         force_to_joint_sign: float = -1.0,
         gravity_compensation: bool = True,
         mpc_solve_every: int = 2,
+        
     ):
         self.robot = robot
         self.mpc = CentroidalMPC(dt=mpc_dt, horizon=horizon, mu=mu, fz_max=fz_max)
@@ -47,8 +48,7 @@ class PyMPCRealController:
         self.kp_swing = np.array([180.0, 180.0, 220.0])
         self.kd_swing = np.array([8.0, 8.0, 10.0])
         self.kd_stance_joint = 0.12
-        self.kp_stand_posture = 1.5
-        self.kd_stand_posture = 0.20
+        
 
         self.torque_limit = float(min(torque_limit, robot.torque_limit))
         self.torque_slew_rate = float(torque_slew_rate)
@@ -64,6 +64,13 @@ class PyMPCRealController:
         self.last_swing_progress = np.zeros(4)
         self.last_touchdown = {k: np.zeros(3) for k in LEG_KEYS}
         self.last_mode = "WAIT"
+
+        self.kp_stand_posture = 0.0
+        self.kd_stand_posture = 0.20
+        self.last_tau_gravity = np.zeros(12)
+        self.last_tau_jtf = np.zeros(12)
+        self.last_tau_damping = np.zeros(12)
+        self.last_tau_raw = np.zeros(12)
 
     def reset(self):
         self.gait.reset()
@@ -123,6 +130,19 @@ class PyMPCRealController:
         self.robot.set_planned_contact(np.ones(4, dtype=bool))
         self.robot.estimator.update(np.ones(4, dtype=bool))
         x0 = self._x0()
+
+        # ===== DEBUG: static stand test =====
+        # 실제 기본자세를 외부에서 유지하고 있다고 가정
+        # estimator의 stance-foot 기반 velocity/height 추정을 임시로 제거한다.
+        x0[2] = self.robot.nominal_com_height
+
+        # linear velocity
+        #x0[6:9] = 0.0
+
+        # angular velocity
+        #x0[9:12] = 0.0
+        # ===================================
+
         self.yaw_ref = float(x0[5])
         ref = x0.copy()
         ref[2] = self.robot.nominal_com_height
@@ -139,14 +159,41 @@ class PyMPCRealController:
             forces = self.last_forces.copy()
         self._mpc_counter += 1
 
+        #q = self.robot.joint_positions()
+        #qd = self.robot.joint_velocities()
+        #tau = self._bias()
+        #for i, leg in enumerate(LEG_KEYS):
+        #    sl = self.robot.leg_slice[leg]
+        #    J = self.robot.foot_jacobian_world(leg)
+        #    tau[sl] += self.force_to_joint_sign * (J.T @ forces[i])
+        #    #tau[sl] += self.kp_stand_posture*(self.q_nom[sl]-q[sl]) - self.kd_stand_posture*qd[sl]
+        #    tau[sl] += self.force_to_joint_sign * (J.T @ forces[i])
+        #    tau[sl] += -self.kd_stand_posture * qd[sl]
+
+
         q = self.robot.joint_positions()
         qd = self.robot.joint_velocities()
-        tau = self._bias()
+
+        tau_gravity = self._bias()
+        tau_jtf = np.zeros(12)
+        tau_damping = np.zeros(12)
+
         for i, leg in enumerate(LEG_KEYS):
             sl = self.robot.leg_slice[leg]
             J = self.robot.foot_jacobian_world(leg)
-            tau[sl] += self.force_to_joint_sign * (J.T @ forces[i])
-            tau[sl] += self.kp_stand_posture*(self.q_nom[sl]-q[sl]) - self.kd_stand_posture*qd[sl]
+
+            tau_jtf[sl] = self.force_to_joint_sign * (J.T @ forces[i])
+            tau_damping[sl] = -self.kd_stand_posture * qd[sl]
+
+        tau_raw = tau_gravity + tau_jtf + tau_damping
+
+        # diagnostics
+        self.last_tau_gravity = tau_gravity.copy()
+        self.last_tau_jtf = tau_jtf.copy()
+        self.last_tau_damping = tau_damping.copy()
+        self.last_tau_raw = tau_raw.copy()
+
+        tau = tau_raw
 
         self.last_forces = forces
         self.last_planned_contact[:] = True
